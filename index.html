@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistente de Email · Ecoscooting</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2330;
+    --border: #2a3042;
+    --border2: #353d52;
+    --text: #e8ecf4;
+    --text2: #8b93a8;
+    --text3: #5a6178;
+    --accent: #3d7ef5;
+    --accent2: #2563cc;
+    --green: #22c55e;
+    --green-bg: #0d2318;
+    --green-border: #166534;
+    --orange: #f97316;
+    --orange-bg: #1c1208;
+    --orange-border: #7c3a0d;
+    --red: #ef4444;
+    --red-bg: #200d0d;
+    --red-border: #7f1d1d;
+    --yellow: #eab308;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.3px;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .logo-sub { color: var(--text2); font-weight: 400; font-size: 13px; }
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+  }
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text2);
+    border: none;
+    background: none;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active { color: var(--text); background: var(--surface2); }
+  .version-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--surface2);
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  /* ── LAYOUT ── */
+  .page { display: none; padding: 28px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── ANALYZER PAGE ── */
+  .analyzer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .analyzer-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text2);
+  }
+  .panel-body { padding: 18px; }
+
+  textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 14px;
+    resize: vertical;
+    outline: none;
+    transition: border 0.15s;
+    min-height: 220px;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--text3); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-green { background: var(--green); color: #000; }
+  .btn-green:hover { opacity: 0.85; }
+
+  .analyze-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .char-count { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+  /* ── RESULT CARDS ── */
+  .result-section { margin-bottom: 16px; }
+  .result-section:last-child { margin-bottom: 0; }
+
+  .nivel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .nivel-1 { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .nivel-2 { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
+  .nivel-3 { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .info-row-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; }
+  .info-row-value { font-size: 13px; font-weight: 500; }
+
+  .tracking-found {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--green);
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tracking-not-found {
+    font-size: 12px;
+    color: var(--orange);
+    background: var(--orange-bg);
+    border: 1px solid var(--orange-border);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+  }
+
+  .encuesta-si { color: var(--green); font-weight: 600; }
+  .encuesta-no { color: var(--red); font-weight: 600; }
+  .encuesta-cond { color: var(--orange); font-weight: 600; }
+
+  .draft-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    color: var(--text);
+    max-height: 420px;
+    overflow-y: auto;
+    position: relative;
+  }
+  .draft-box .placeholder-text { color: var(--text3); font-style: italic; font-family: var(--sans); }
+
+  .copy-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  .signals-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .signal-tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text3);
+  }
+  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; line-height: 1.6; }
+
+  /* ── ADMIN PAGE ── */
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .admin-grid { grid-template-columns: 1fr; } }
+
+  .sidebar-list { list-style: none; }
+  .sidebar-item {
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.12s;
+    margin-bottom: 2px;
+  }
+  .sidebar-item:hover { background: var(--surface2); color: var(--text); }
+  .sidebar-item.active { background: var(--surface2); color: var(--text); border-left: 2px solid var(--accent); padding-left: 12px; }
+  .sidebar-item .count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: var(--text3);
+  }
+
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+
+  .template-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border 0.15s;
+  }
+  .template-card:hover { border-color: var(--border2); }
+  .template-card-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .template-card-title { font-weight: 500; font-size: 13px; }
+  .template-card-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .template-card-body {
+    padding: 0 16px 16px;
+    display: none;
+  }
+  .template-card-body.open { display: block; }
+  .template-card-body textarea { min-height: 160px; font-size: 12.5px; }
+
+  input[type="text"], select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border 0.15s;
+    width: 100%;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+
+  label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 5px; margin-top: 12px; }
+  label:first-child { margin-top: 0; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+  .tag-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .kw-tag {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .kw-tag:hover { border-color: var(--red); color: var(--red); }
+
+  .add-kw-row { display: flex; gap: 8px; margin-top: 8px; }
+  .add-kw-row input { flex: 1; }
+
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text3);
+    font-weight: 600;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .add-template-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green-border); }
+  .toast.error { border-color: var(--red-border); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .highlight-number {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-weight: 500;
+  }
+
+  .reason-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📦</div>
+    <span>Asistente Email</span>
+    <span class="logo-sub">· Ecoscooting</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('analyzer', this)">Analizar Email</button>
+    <button class="nav-tab" onclick="showPage('admin', this)">Administrar</button>
+  </div>
+  <span class="version-badge" id="versionBadge">v1.0</span>
+</header>
+
+<!-- ══════════════════════ ANALYZER PAGE ══════════════════════ -->
+<div class="page active" id="page-analyzer">
+  <div class="analyzer-grid">
+
+    <!-- LEFT: Input -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Email del cliente</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearInput()">Limpiar</button>
+        </div>
+        <div class="panel-body">
+          <textarea id="emailInput" placeholder="Pega aquí el contenido del email del cliente...&#10;&#10;El sistema detectará automáticamente:&#10;• Número de seguimiento&#10;• Tipo de incidencia&#10;• Nivel emocional&#10;• Plantilla recomendada" oninput="updateCharCount()"></textarea>
+          <div class="analyze-row">
+            <span class="char-count" id="charCount">0 caracteres</span>
+            <button class="btn btn-primary" onclick="analyzeEmail()">
+              ⚡ Analizar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detection results -->
+      <div style="margin-top: 16px;" id="detectionPanel" style="display:none">
+        <div class="panel" id="detectionCard">
+          <div class="panel-header">
+            <span class="panel-title">Detección</span>
+            <span id="confidenceBadge" class="reason-tag"></span>
+          </div>
+          <div class="panel-body" id="detectionBody">
+            <div class="empty-state">
+              <div class="icon">🔍</div>
+              <p>Pega un email y pulsa Analizar</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Output -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Borrador de respuesta</span>
+          <div style="display:flex;gap:6px;" id="draftActions" style="display:none">
+            <button class="btn btn-ghost btn-sm" onclick="regenerateDraft()">↻ Regenerar</button>
+            <button class="btn btn-green btn-sm" onclick="copyDraft()">Copiar</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="draft-box" id="draftBox">
+            <span class="placeholder-text">El borrador aparecerá aquí después de analizar el email.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Encuesta recommendation -->
+      <div style="margin-top: 16px;" id="encuestaPanel">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Encuesta consciente</span>
+          </div>
+          <div class="panel-body" id="encuestaBody">
+            <div class="empty-state" style="padding: 20px 0;">
+              <p>Esperando análisis...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════ ADMIN PAGE ══════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="admin-grid">
+
+    <!-- Sidebar -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Secciones</span>
+        </div>
+        <div class="panel-body" style="padding: 10px;">
+          <ul class="sidebar-list">
+            <li class="sidebar-item active" onclick="showAdmin('plantillas', this)">
+              📋 Plantillas <span class="count" id="cntPlantillas">0</span>
+            </li>
+            <li class="sidebar-item" onclick="showAdmin('keywords', this)">
+              🔍 Palabras clave <span class="count" id="cntKeywords">0</span>
+            </li>
+            <li class="sidebar-item" onclick="showAdmin('casos', this)">
+              📁 Casos especiales <span class="count" id="cntCasos">0</span>
+            </li>
+            <li class="sidebar-item" onclick="showAdmin('config', this)">
+              ⚙️ Configuración
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="exportData()">↓ Exportar configuración</button>
+        <label for="importFile" class="btn btn-ghost" style="width:100%;justify-content:center;cursor:pointer;display:flex;margin-top:8px;">↑ Importar configuración</label>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+    </div>
+
+    <!-- Main admin content -->
+    <div>
+
+      <!-- PLANTILLAS -->
+      <div class="admin-section active" id="admin-plantillas">
+        <div class="section-title">Plantillas de respuesta</div>
+
+        <div class="add-template-form">
+          <div style="font-size:13px;font-weight:600;margin-bottom:14px;color:var(--text);">+ Nueva plantilla</div>
+          <div class="form-row">
+            <div>
+              <label>Nombre de la plantilla</label>
+              <input type="text" id="newTplName" placeholder="Ej: Pedido en reparto – segunda vez">
+            </div>
+            <div>
+              <label>Nivel emocional</label>
+              <select id="newTplNivel">
+                <option value="1">Nivel 1 – Neutro</option>
+                <option value="2">Nivel 2 – Preocupado</option>
+                <option value="3">Nivel 3 – Enfadado</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:0">
+            <div>
+              <label>Tipo de incidencia</label>
+              <input type="text" id="newTplIncidencia" placeholder="Ej: pedido_reparto, falsa_entrega...">
+            </div>
+            <div>
+              <label>Palabras clave de activación (separadas por comas)</label>
+              <input type="text" id="newTplKeywords" placeholder="devuelto, no llegó, dónde está...">
+            </div>
+          </div>
+          <div>
+            <label>Texto de la plantilla — usa [VARIABLE] para datos del caso</label>
+            <textarea id="newTplBody" style="min-height:140px;" placeholder="Estimado/a [NOMBRE],&#10;&#10;[cuerpo del email]&#10;&#10;Espero que tengas un excelente día,&#10;Equipo de Atención al Cliente de Ecoscooting Delivery"></textarea>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="addTemplate()">Guardar plantilla</button>
+          </div>
+        </div>
+
+        <div id="templatesList"></div>
+      </div>
+
+      <!-- KEYWORDS -->
+      <div class="admin-section" id="admin-keywords">
+        <div class="section-title">Palabras clave por tipo de incidencia</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px;">Estas palabras ayudan al sistema a detectar el tipo de incidencia en el email del cliente. Haz clic en una palabra para eliminarla.</p>
+        <div id="keywordGroups"></div>
+      </div>
+
+      <!-- CASOS ESPECIALES -->
+      <div class="admin-section" id="admin-casos">
+        <div class="section-title">Casos especiales</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px;">Añade situaciones específicas que has encontrado en tu operación y cómo deben manejarse.</p>
+
+        <div class="add-template-form">
+          <div style="font-size:13px;font-weight:600;margin-bottom:14px;">+ Nuevo caso especial</div>
+          <div>
+            <label>Descripción del caso</label>
+            <input type="text" id="newCasoDesc" placeholder="Ej: Cliente menciona que el repartidor tocó el portero incorrecto">
+          </div>
+          <div>
+            <label>Señales de detección (palabras clave)</label>
+            <input type="text" id="newCasoKw" placeholder="portero, timbre, no subió, interfono...">
+          </div>
+          <div>
+            <label>Instrucción para el agente</label>
+            <textarea id="newCasoInstruccion" style="min-height:100px;" placeholder="Qué debe hacer y cómo responder en este caso..."></textarea>
+          </div>
+          <div>
+            <label>Plantilla de respuesta sugerida</label>
+            <textarea id="newCasoPlantilla" style="min-height:120px;" placeholder="Estimado/a [NOMBRE],..."></textarea>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="addCaso()">Guardar caso</button>
+          </div>
+        </div>
+
+        <div id="casosList"></div>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="admin-section" id="admin-config">
+        <div class="section-title">Configuración general</div>
+        <div class="panel" style="padding:20px;">
+          <div>
+            <label>Nombre del equipo</label>
+            <input type="text" id="cfgEquipo" value="Equipo de Atención al Cliente de Ecoscooting Delivery">
+          </div>
+          <div>
+            <label>Firma estándar (aparece al final de todos los borradores)</label>
+            <textarea id="cfgFirma" style="min-height:80px;">Espero que tengas un excelente día,
+Equipo de Atención al Cliente de Ecoscooting Delivery</textarea>
+          </div>
+          <div>
+            <label>Versión del archivo (para control de versiones)</label>
+            <input type="text" id="cfgVersion" value="v1.0">
+          </div>
+          <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveConfig()">Guardar configuración</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA — Estado inicial del sistema
+// ══════════════════════════════════════════════════════
+
+const DEFAULT_DATA = {
+  version: "v1.0",
+  config: {
+    equipo: "Equipo de Atención al Cliente de Ecoscooting Delivery",
+    firma: "Espero que tengas un excelente día,\nEquipo de Atención al Cliente de Ecoscooting Delivery"
+  },
+  keywords: {
+    pedido_reparto: ["reparto","repartiendo","en camino","conductor","salió","delivery","entrega hoy","cuándo llega","dónde está","no ha llegado","esperando","en route","urgente","acelerar","priorizar","necesito hoy","lo necesito ya","segundo intento","nuevo intento","intento fallido","estado del envío","cómo va mi pedido","seguimiento"],
+    falsa_entrega: ["entregado","dice entregado","no lo recibí","no recibí","no estaba","mentira","falso","nunca llegó","aparece entregado","consta entregado","no me lo dieron","extraviado","perdido","no aparece","desaparecido"],
+    devuelto_origen: ["devuelto","devolución","vuelta","retornado","enviado de vuelta","al origen","ya no llega","lo mandaron de vuelta","devolver","por qué devuelto","motivo devolución","rechazar entrega","no aceptar","reembolso devuelto"],
+    paquete_pudo: ["pudo","punto recogida","punto de retiro","establecimiento","recoger","recogida","celeritas","tienda","local","pin","código de recogida","cuándo puedo recoger","disponible recogida","caducado","expirado","ya no está","no fui a tiempo","perdí el plazo","pin incorrecto","pin no funciona","código equivocado","cómo abrir locker","casillero","color locker","dirección del punto","horario del punto","ampliar plazo","más tiempo","prorrogar","cambiar a domicilio"],
+    no_llega_almacen: ["no llegó","no ha llegado al almacén","no está en sus instalaciones","parcel not arrived","pendiente","estado anormal","no se mueve","sin movimiento","parado","estancado","días sin actualizar"],
+    averia_vehiculo: ["avería","accidente","coche","furgoneta","vehículo","mecánica","incidencia mecánica","averiado"],
+    lack_of_time: ["tiempo","falta de tiempo","lack of time","no alcanzó","no dio tiempo","tarde","no pudo completar"],
+    cliente_ausente: ["no estaba","estaba en casa","ausente","nadie en casa","no contestó","portero","timbre","cerrado","no abrió","segunda entrega","estuve en casa","no salí","sí estaba","mentira del repartidor","no tocó","repartidor maleducado","mensajero grosero","queja repartidor","acoso","amenaza","comportamiento inapropiado"],
+    paquete_danado: ["dañado","roto","deteriorado","mal estado","abierto","estropeado","golpe","aplastado","paquete roto","llegó roto","daños en tránsito","embalaje deteriorado","faltan artículos","falta algo","contenido incorrecto","no es lo que pedí","artículo equivocado","incompleto","daño visible","embalaje roto","caja aplastada","no estaba dentro","no venía","faltaba","no encontré","producto faltante","no incluía","sin el producto","artículo no estaba","falta un producto","me falta","no me llegó el producto","bolsa abierta","caja abierta","sobre abierto","paquete abierto","incompleto"],
+    fuerza_mayor: ["fuerza mayor","lluvia","tormenta","huelga","accidente vial","corte","imposible"],
+    direccion_rango: ["fuera de zona","no cubre","rango","zona de entrega","no llegan","no entregan aquí","dirección incorrecta"],
+    escalada: ["varias veces contacto","ya reclamé","tercera vez","sigo sin solución","voy a denunciar","pondré una denuncia","ocu","guardia civil","juzgado","abogado","denuncia formal","datos personales","protección de datos","privacidad","rgpd"],
+    otras: ["quiero trabajar con vosotros","unirme al equipo","ofertas de trabajo","oportunidad laboral","solicitud de empleo","conviértete en dsp","ser repartidor","ser mensajero","no es de ecoscooting","correos","seur","dhl","mrw"],
+    sin_tracking: []
+  },
+  templates: [
+    {
+      id: 1, name: "Pedido en reparto – primera vez", nivel: 1, incidencia: "pedido_reparto",
+      keywords: ["dónde está","cuándo llega","en reparto"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por ponerse en contacto con nosotros.
+
+Le confirmamos que su pedido con número de seguimiento [NÚMERO] se encuentra actualmente en reparto y debería ser entregado a lo largo del día de hoy. Nuestro horario de entregas es de 08:00 a 20:00 horas.
+
+Le recordamos que no es posible concertar una hora específica de entrega. En caso de no recibirlo hoy, no dude en volver a contactarnos.
+
+[FIRMA]`
+    },
+    {
+      id: 2, name: "Pedido en reparto – segundo contacto", nivel: 2, incidencia: "pedido_reparto",
+      keywords: ["sigo esperando","ya contacté","segunda vez","otro día"],
+      body: `Estimado/a [NOMBRE],
+
+Entendemos su preocupación y lamentamos que su pedido no haya llegado todavía.
+
+Revisando el historial de su caso, le confirmamos que su envío [NÚMERO] se encuentra actualmente en la siguiente situación: [ESTADO ACTUAL]. Ya hemos solicitado una nueva gestión de entrega y su paquete debería volver a salir a reparto en un máximo de 72 horas hábiles.
+
+Le escribiremos en cuanto tengamos novedades. Disculpe las molestias ocasionadas.
+
+[FIRMA]`
+    },
+    {
+      id: 3, name: "Falsa entrega", nivel: 3, incidencia: "falsa_entrega",
+      keywords: ["dice entregado","no recibí","no llegó","mentira","falso"],
+      body: `Estimado/a [NOMBRE],
+
+Entendemos perfectamente su situación y nos la tomamos muy en serio. Que su paquete aparezca como entregado cuando usted no lo ha recibido es una incidencia grave y vamos a tratarla como tal.
+
+Hemos iniciado de inmediato el procedimiento de reclamación por Falsa Entrega (ticket número [TICKET]) para que el equipo responsable investigue lo ocurrido, incluyendo la verificación de la firma de recepción, el DNI del receptor y la distancia GPS del repartidor en el momento de la entrega.
+
+En un plazo máximo de 72 horas hábiles recibirá una respuesta con el resultado de la investigación.
+
+Disculpe los inconvenientes y le aseguramos que haremos el seguimiento necesario para resolver esta situación.
+
+[FIRMA]`
+    },
+    {
+      id: 4, name: "Paquete devuelto – intentos válidos", nivel: 3, incidencia: "devuelto_origen",
+      keywords: ["devuelto","devolución","al origen"],
+      body: `Estimado/a [NOMBRE],
+
+Lamentamos mucho la situación que describe y comprendemos su malestar.
+
+Su pedido [NÚMERO] fue devuelto al remitente tras dos intentos de entrega en las siguientes fechas:
+· Primer intento: [FECHA 1] a las [HORA 1] – Motivo: [MOTIVO 1]
+· Segundo intento: [FECHA 2] a las [HORA 2] – Motivo: [MOTIVO 2]
+
+Dado que el paquete ya no se encuentra en nuestras instalaciones, le recomendamos ponerse en contacto con la tienda donde realizó la compra para solicitar un reenvío o el reembolso correspondiente.
+
+Sentimos mucho no poder darle una respuesta más favorable en este momento.
+
+[FIRMA]`
+    },
+    {
+      id: 5, name: "Punto PUDO – paquete disponible", nivel: 1, incidencia: "paquete_pudo",
+      keywords: ["pudo","recogida","pin","cuándo puedo recoger"],
+      body: `Estimado/a [NOMBRE],
+
+Su pedido con número [NÚMERO] se encuentra disponible para recogida en el siguiente punto PUDO:
+
+📍 [NOMBRE DEL ESTABLECIMIENTO]
+📌 [DIRECCIÓN COMPLETA]
+🕐 Horario de atención: [HORARIO]
+
+Para recoger el paquete necesitará el PIN de recogida, que se envía automáticamente en cuanto el paquete es escaneado al llegar al punto PUDO. Si no ha recibido el PIN, puede acudir directamente al establecimiento e identificarse como titular del paquete presentando su DNI, NIE o pasaporte.
+
+El paquete permanecerá en el punto de recogida durante 14 días naturales.
+
+[FIRMA]`
+    },
+    {
+      id: 6, name: "Sin número de seguimiento", nivel: 1, incidencia: "sin_tracking",
+      keywords: [],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactar con el servicio de atención al cliente de Ecoscooting.
+
+Para poder revisar el estado de su pedido y darle una respuesta concreta, necesitamos su número de seguimiento. Puede encontrarlo en el email de confirmación de compra, en la aplicación donde realizó el pedido (AliExpress, Temu, Shein, Miravia) o en cualquier notificación de envío recibida.
+
+El número de seguimiento puede tener uno de estos formatos:
+· 18 dígitos numéricos, por ejemplo: 280530000079066938
+· Empezar por LP, por ejemplo: LP88018041586200168
+· Empezar por AP, por ejemplo: AP00789225190273
+
+En cuanto nos lo facilite, revisaremos su caso de inmediato.
+
+[FIRMA]`
+    },
+    {
+      id: 7, name: "Paquete dañado – no se pudo entregar", nivel: 3, incidencia: "paquete_danado",
+      keywords: ["dañado","roto","deteriorado","mal estado"],
+      body: `Estimado/a [NOMBRE],
+
+Lamentamos mucho que su pedido haya llegado en estas condiciones. Entendemos que es una situación muy frustrante.
+
+Aunque Ecoscooting no realiza el empaquetado de los productos, vamos a tramitar la documentación necesaria para que pueda reclamar a la tienda de origen. En breve recibirá en su correo electrónico un justificante oficial que podrá utilizar para solicitar el reembolso o el reenvío del artículo directamente al vendedor.
+
+En caso de no recibirlo en las próximas 24 horas, comuníquenoslo y lo gestionamos de inmediato.
+
+De nuevo, le pedimos disculpas por los inconvenientes.
+
+[FIRMA]`
+    },
+
+    // ── PLANTILLAS OPERATIVAS (47) ─────────────────────────────────────────
+
+    {
+      id: 101, name: "Reparto acelerado – sin incidencia", nivel: 2, incidencia: "pedido_reparto",
+      categoria: "Plazo de entrega",
+      keywords: ["urgente","acelerar","priorizar","antes de","necesito hoy","lo necesito ya"],
+      body: `Estimado/a [NOMBRE],
+
+Entendemos que necesita recibir su pedido con mayor urgencia. Vamos a trasladar su solicitud al equipo de reparto para intentar priorizar la entrega dentro de lo posible.
+
+No podemos garantizar un adelanto en la fecha prevista, ya que las rutas están organizadas previamente, pero haremos todo lo posible por agilizar la gestión.
+
+Puede seguir el trayecto y estado de su envío en nuestra web: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 102, name: "Estado logístico anormal", nivel: 2, incidencia: "no_llega_almacen",
+      categoria: "Plazo de entrega",
+      keywords: ["estado anormal","no se mueve","sin movimiento","parado","estancado","días sin actualizar"],
+      body: `Estimado/a [NOMBRE],
+
+Entendemos su preocupación por el estado de su envío. Hemos revisado su caso y hemos trasladado la incidencia al equipo correspondiente para que la gestionen con prioridad.
+
+Puede seguir el trayecto y estado de su envío en nuestra web: www.ecoscooting.com.
+
+Le informaremos en cuanto dispongamos de novedades.
+
+[FIRMA]`
+    },
+    {
+      id: 103, name: "Reparto acelerado – intento fallido", nivel: 2, incidencia: "pedido_reparto",
+      categoria: "Plazo de entrega",
+      keywords: ["segundo intento","volver a entregar","nuevo intento","intento fallido"],
+      body: `Estimado/a [NOMBRE],
+
+Entendemos que necesita recibir su pedido con mayor urgencia. Vamos a trasladar su solicitud al equipo de reparto para intentar priorizar la entrega en el siguiente intento.
+
+No podemos garantizar un adelanto exacto en la fecha, ya que las rutas están organizadas previamente, pero haremos todo lo posible por agilizar la gestión.
+
+Puede seguir el trayecto y estado de su envío en nuestra web: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 104, name: "PUDO – plazo caducado devuelto a origen", nivel: 2, incidencia: "paquete_pudo",
+      categoria: "Plazo de entrega",
+      keywords: ["caducado","expirado","ya no está","no fui a tiempo","perdí el plazo","devuelto pudo"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que su paquete [NÚMERO] fue dejado en un punto de recogida el día [FECHA]. Lamentablemente, una vez superados los 9 días naturales establecidos para su recogida, el paquete ha sido devuelto a su origen.
+
+Para solicitar el reembolso de la compra, le recomendamos que se ponga en contacto con la plataforma donde realizó el pedido.
+
+Puede consultar el recorrido de su paquete en nuestra web: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 105, name: "Objetos personales del repartidor en Locker", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Plazo de entrega",
+      keywords: ["objeto extraño","cosa dentro","pertenencia","olvidado en locker","encontré algo"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por avisarnos sobre lo ocurrido.
+
+El objeto que encontró junto a su paquete corresponde a una pertenencia personal del repartidor, olvidada accidentalmente durante la entrega. Lamentamos si esta situación le ha ocasionado algún inconveniente.
+
+Hemos notificado internamente la situación para evitar que vuelva a ocurrir.
+
+Le agradecemos mucho la información. Si necesita cualquier otra cosa, estamos a su disposición.
+
+[FIRMA]`
+    },
+    {
+      id: 106, name: "PIN erróneo PUDO – paquete disponible", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Plazo de entrega",
+      keywords: ["pin incorrecto","pin no funciona","código equivocado","pin erróneo"],
+      body: `Estimado/a [NOMBRE],
+
+Le confirmamos que su paquete fue entregado correctamente en el siguiente punto de recogida: [DIRECCIÓN COMPLETA].
+
+Su paquete está a la espera de recogida por su parte. Puede acercarse al establecimiento con su DNI, NIE o pasaporte para recibirlo, ya que está autorizado a recogerlo presentando una identificación válida sin necesidad del PIN.
+
+[FIRMA]`
+    },
+    {
+      id: 107, name: "Instrucciones Locker – código y casillero", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Plazo de entrega",
+      keywords: ["cómo abrir locker","instrucciones locker","casillero","color locker","id locker"],
+      body: `Estimado/a [NOMBRE],
+
+Le confirmamos que su paquete con número de seguimiento [NÚMERO] ha sido entregado en el Locker ubicado en: [DIRECCIÓN].
+
+Para recogerlo, siga estos pasos:
+· Verifique el color del casillero asignado: [COLOR]
+· Localice el ID del Locker en la pantalla o en la pegatina de la esquina superior derecha
+· Introduzca el PIN correspondiente: [PIN]
+· Número de casillero: [NÚMERO DE CASILLERO]
+
+Si tiene cualquier duda adicional, no dude en contactarnos.
+
+[FIRMA]`
+    },
+    {
+      id: 108, name: "Paquete incorrecto en Locker", nivel: 2, incidencia: "paquete_pudo",
+      categoria: "Plazo de entrega",
+      keywords: ["no es mi paquete","paquete equivocado","no es mío","locker equivocado"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por ponerse en contacto con nosotros.
+
+Su paquete con número de seguimiento [NÚMERO] ha sido asignado a nuestro área de incidencias para investigar lo ocurrido y ofrecerle una solución. En un plazo aproximado de 5 días laborables, el agente asignado a su caso se pondrá en contacto con usted en el teléfono registrado.
+
+No obstante, trabajaremos para acortar este plazo y contactarle lo antes posible.
+
+Agradecemos su confianza y comprensión.
+
+[FIRMA]`
+    },
+    {
+      id: 109, name: "Confirmación de contacto – incidencia abierta", nivel: 2, incidencia: "pedido_reparto",
+      categoria: "Plazo de entrega",
+      keywords: ["confirmar recepción","acusan recibo","han recibido mi email","recibieron mi mensaje"],
+      body: `Estimado/a [NOMBRE],
+
+Ante todo, le agradecemos que se haya puesto en contacto con nosotros y lamentamos sinceramente los inconvenientes ocasionados.
+
+Hemos abierto una incidencia y asignado su caso a uno de nuestros agentes para investigarlo y resolverlo a la mayor brevedad posible. En un plazo máximo de 5 días laborables, el agente asignado se pondrá en contacto con usted en el teléfono registrado.
+
+Agradecemos su confianza y comprensión.
+
+[FIRMA]`
+    },
+    {
+      id: 110, name: "Paquete extraviado – justificante en camino", nivel: 3, incidencia: "falsa_entrega",
+      categoria: "Experiencia de Servicio",
+      keywords: ["extraviado","perdido","no aparece","desaparecido","no llegó nunca"],
+      body: `Estimado/a [NOMBRE],
+
+Hemos revisado su caso con referencia [NÚMERO] y comprobamos que el pedido figura como extraviado durante el envío.
+
+Lamentamos profundamente los inconvenientes que esta situación le ha causado. Le informamos que hemos iniciado el proceso de emisión del Justificante de Extravío, que le enviaremos en un plazo máximo de 3 días laborables para que pueda gestionar el reembolso en la plataforma donde realizó la compra.
+
+Reiteramos nuestras más sinceras disculpas y quedamos a su disposición para cualquier aclaración.
+
+[FIRMA]`
+    },
+    {
+      id: 111, name: "Paquete dañado – devuelto al vendedor", nivel: 3, incidencia: "paquete_danado",
+      categoria: "Experiencia de Servicio",
+      keywords: ["paquete roto","llegó roto","daños en tránsito","embalaje deteriorado","devuelto por daños"],
+      body: `Estimado/a [NOMBRE],
+
+Le contactamos para informarle de que su pedido [NÚMERO] ha sido devuelto al vendedor.
+
+Según nuestros registros, su paquete sufrió daños durante el envío —embalaje rasgado o deteriorado— y, para evitar que lo recibiera en mal estado, se procedió a retornarlo a origen.
+
+Lamentamos sinceramente los inconvenientes ocasionados. Le recomendamos contactar con la plataforma donde realizó la compra para solicitar el reembolso o iniciar de nuevo el proceso de compra si lo desea.
+
+[FIRMA]`
+    },
+    {
+      id: 112, name: "Paquete incompleto o contenido erróneo", nivel: 2, incidencia: "articulos_faltantes",
+      categoria: "Experiencia de Servicio",
+      keywords: ["faltan artículos","falta algo","contenido incorrecto","no es lo que pedí","artículo equivocado","incompleto","no estaba dentro","no venía","faltaba","producto faltante","no incluía","sin el producto","falta un producto","me falta","no me llegó el producto"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por ponerse en contacto con nosotros.
+
+Lamentamos la situación que nos describe respecto a su envío [NÚMERO]. Entendemos la molestia que ocasiona recibir un pedido con algún componente faltante o con el contenido incorrecto.
+
+Como empresa de transporte, nos encargamos únicamente del traslado y la entrega del paquete. La preparación del contenido y el embalaje interno dependen directamente del vendedor.
+
+Por ello, le recomendamos contactar con la plataforma donde realizó la compra para que puedan gestionar la incidencia y ofrecerle una solución adecuada.
+
+[FIRMA]`
+    },
+    {
+      id: 113, name: "Queja sobre el servicio logístico", nivel: 2, incidencia: "pedido_reparto",
+      categoria: "Experiencia de Servicio",
+      keywords: ["mal servicio","pésimo servicio","queja logística","servicio deficiente","muy mal"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por trasladarnos su experiencia.
+
+Lamentamos sinceramente que el servicio logístico no haya estado a la altura de sus expectativas. Trabajamos continuamente para ofrecer un servicio eficiente y de calidad, y comentarios como el suyo nos ayudan a identificar áreas de mejora.
+
+Hemos escalado internamente su caso para analizar lo ocurrido y tomar las medidas necesarias.
+
+Le pedimos disculpas por los inconvenientes ocasionados y quedamos a su disposición para cualquier aclaración adicional.
+
+[FIRMA]`
+    },
+    {
+      id: 114, name: "Queja sobre la actitud del agente de atención", nivel: 2, incidencia: "pedido_reparto",
+      categoria: "Experiencia de Servicio",
+      keywords: ["mal trato agente","agente maleducado","atención pésima","no me atendieron bien","queja atención"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por trasladarnos su experiencia.
+
+Lamentamos sinceramente que el servicio de atención al cliente no haya estado a la altura de sus expectativas. Trabajamos continuamente para ofrecer un servicio eficiente y de calidad, y comentarios como el suyo nos ayudan a mejorar.
+
+Hemos escalado internamente su caso para analizar lo ocurrido y tomar las medidas necesarias.
+
+Le pedimos disculpas por los inconvenientes ocasionados y quedamos a su disposición para cualquier aclaración.
+
+[FIRMA]`
+    },
+    {
+      id: 115, name: "Queja sobre la actitud del empleado del PUDO", nivel: 2, incidencia: "paquete_pudo",
+      categoria: "Experiencia de Servicio",
+      keywords: ["mal trato pudo","empleado maleducado","persona del punto","encargado grosero","queja establecimiento"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por trasladarnos su experiencia.
+
+Hemos recibido su comentario referente a la atención brindada por el personal del punto de recogida y lamentamos sinceramente lo que nos describe. Este tipo de situaciones no reflejan los estándares de calidad ni el compromiso de servicio que promovemos en nuestras operaciones.
+
+Hemos escalado internamente su caso para analizar lo ocurrido y tomar las medidas necesarias.
+
+Agradecemos que nos haya informado, ya que sus comentarios son fundamentales para mejorar continuamente nuestros procesos.
+
+[FIRMA]`
+    },
+    {
+      id: 116, name: "Queja sobre la actitud del repartidor", nivel: 2, incidencia: "cliente_ausente",
+      categoria: "Experiencia de Servicio",
+      keywords: ["repartidor maleducado","mensajero grosero","mal trato repartidor","queja repartidor","actitud del mensajero"],
+      body: `Estimado/a [NOMBRE],
+
+Lamentamos sinceramente la experiencia que ha tenido con el repartidor.
+
+Este tipo de situaciones no reflejan los estándares de calidad ni el compromiso de servicio que promovemos en nuestras operaciones. Hemos escalado internamente su caso para analizar lo ocurrido y tomar las medidas necesarias.
+
+Agradecemos que nos lo haya comunicado, ya que este tipo de avisos nos permite mejorar continuamente nuestro servicio.
+
+[FIRMA]`
+    },
+    {
+      id: 117, name: "Falso ausente – revisamos y reponemos en reparto", nivel: 3, incidencia: "cliente_ausente",
+      categoria: "Experiencia de Servicio",
+      keywords: ["estaba en casa","estuve en casa","no salí","no vine","sí estaba","mentira del repartidor","no tocó"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por su mensaje. Lamentamos lo ocurrido.
+
+Según el registro del repartidor, se realizó un intento de entrega en la dirección indicada, pero no fue posible completarla en ese momento. Entendemos que nos indica que sí estaba en casa, por lo que vamos a revisar lo sucedido para aclarar lo ocurrido.
+
+No se preocupe: hemos vuelto a poner su paquete en reparto para que sea entregado lo antes posible. Puede seguir su trayecto y estado en nuestra web: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 118, name: "Consulta estado del paquete – en reparto", nivel: 1, incidencia: "pedido_reparto",
+      categoria: "Solicitud del Cliente",
+      keywords: ["dónde está mi paquete","estado del envío","cómo va mi pedido","cuándo llega","seguimiento"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que su envío se encuentra actualmente en reparto. Aunque no podemos concretar la hora exacta de entrega, puede consultar el trayecto y estado actualizado en nuestra web: www.ecoscooting.com.
+
+Si tiene alguna pregunta adicional, no dude en contactarnos.
+
+[FIRMA]`
+    },
+    {
+      id: 119, name: "Paquete en punto PUDO – información general", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Solicitud del Cliente",
+      keywords: ["cuándo puedo recoger","está en punto recogida","paquete en pudo","disponible recogida"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que, una vez que el paquete llega al punto de recogida y queda disponible para su retirada, el plazo de permanencia es de 9 días naturales. Durante este periodo podrá acudir a retirarlo presentando la información requerida.
+
+Cuando el paquete esté disponible, recibirá un correo electrónico o mensaje con los datos del punto de recogida y la información necesaria para retirarlo.
+
+Puede consultar el estado actualizado de su envío en: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 120, name: "Plazo de permanencia en Locker", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Solicitud del Cliente",
+      keywords: ["cuánto tiempo locker","días en locker","plazo locker","cuándo caduca locker"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que, una vez que el paquete llega al Locker y queda disponible para su recogida, el plazo de permanencia es de 5 días naturales. Le recomendamos retirarlo dentro de este plazo para evitar que el envío sea devuelto al remitente.
+
+Cuando el paquete esté disponible, recibirá un correo electrónico o mensaje con los datos del Locker y las instrucciones necesarias para la recogida.
+
+Puede consultar el estado actualizado de su envío en: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 121, name: "Sin PIN de PUDO – cómo recoger", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Solicitud del Cliente",
+      keywords: ["no tengo pin","no recibí pin","no me llegó el pin","sin código","no llegó el código"],
+      body: `Estimado/a [NOMBRE],
+
+Le agradecemos que se haya puesto en contacto con nosotros.
+
+En relación con su consulta, le informamos que, por motivos de protección de datos, no podemos visualizar el código PIN de su envío. No obstante, en el momento en que su paquete sea escaneado físicamente en el punto de recogida, el sistema le enviará automáticamente un SMS o un correo con dicha clave.
+
+En cualquier caso, puede retirar su paquete personándose en el establecimiento y presentando su DNI, NIE o pasaporte original, ya que el código PIN es una medida de seguridad adicional pero no excluyente.
+
+Agradecemos su paciencia.
+
+[FIRMA]`
+    },
+    {
+      id: 122, name: "Dirección y horario del PUDO o Locker", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Solicitud del Cliente",
+      keywords: ["dirección del punto","dónde está el pudo","horario del punto","dónde recojo","dirección locker"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que, en cuanto el paquete llegue al punto de recogida y sea escaneado, recibirá automáticamente un SMS o un correo con la ubicación exacta, el horario de atención y toda la información necesaria para retirar su envío.
+
+Le rogamos que permanezca pendiente de sus canales de contacto habituales y revise también la carpeta de correo no deseado.
+
+[FIRMA]`
+    },
+    {
+      id: 123, name: "Por qué fue devuelto el paquete", nivel: 2, incidencia: "devuelto_origen",
+      categoria: "Solicitud del Cliente",
+      keywords: ["por qué devuelto","motivo devolución","razón devolución","por qué lo devolvieron"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Un envío puede ser devuelto por distintos motivos operativos. Entre las causas más habituales se encuentran la imposibilidad de completar los intentos de entrega establecidos o la detección de daños en el paquete que impidan su entrega en condiciones adecuadas.
+
+Para cualquier gestión adicional sobre su pedido, le recomendamos contactar directamente con el vendedor o con la plataforma donde realizó la compra, ya que son quienes pueden facilitarle información detallada y ofrecerle una solución.
+
+[FIRMA]`
+    },
+    {
+      id: 124, name: "Por qué el paquete fue derivado a PUDO o Locker", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Solicitud del Cliente",
+      keywords: ["por qué en pudo","por qué en locker","por qué no a domicilio","lo mandaron al punto"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+En determinadas circunstancias, el envío puede ser derivado a un punto de recogida o Locker como modalidad alternativa de entrega. Esto puede ocurrir cuando no ha sido posible completar la entrega en el domicilio tras los intentos establecidos, o cuando, por razones operativas, se habilita un punto cercano para garantizar la recepción del paquete con mayor agilidad.
+
+El objetivo de esta medida es facilitar la entrega y evitar la devolución del envío al remitente.
+
+Puede consultar los detalles y la ubicación del punto asignado a través del seguimiento de su pedido en: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 125, name: "Solicitud de llamada previa a la entrega", nivel: 1, incidencia: "pedido_reparto",
+      categoria: "Solicitud del Cliente",
+      keywords: ["llamar antes","avisar antes","llamada previa","que avisen","que llamen","notificación entrega"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Lamentamos informarle que no es posible programar llamadas previas a la entrega, ya que nuestros repartidores realizan rutas previamente planificadas con tiempos y paradas organizadas.
+
+No obstante, si surgiera alguna incidencia con la dirección o el repartidor no obtuviera respuesta al llegar al domicilio, podría realizar una llamada de contacto en ese momento, siempre que las condiciones operativas lo permitan.
+
+Le recomendamos estar pendiente el día de la entrega para facilitar la recepción.
+
+[FIRMA]`
+    },
+    {
+      id: 126, name: "Solicitud de ampliar plazo en PUDO o Locker", nivel: 2, incidencia: "paquete_pudo",
+      categoria: "Solicitud del Cliente",
+      keywords: ["ampliar plazo","más tiempo","prorrogar","extender plazo","no puedo ir"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Lamentamos informarle que no es posible ampliar el plazo de permanencia del envío en el punto de recogida o Locker. El tiempo disponible está establecido automáticamente en el sistema logístico y, una vez finalizado, el paquete inicia el proceso de devolución al remitente.
+
+Como alternativa, puede autorizar a otra persona para que realice la recogida en su nombre dentro del plazo habilitado. Para ello, la persona autorizada deberá presentar una copia de su documento de identidad junto con una copia del suyo en el momento de la retirada.
+
+Le recomendamos realizar la recogida dentro del plazo indicado en el seguimiento.
+
+[FIRMA]`
+    },
+    {
+      id: 127, name: "Cambio de opción de entrega", nivel: 1, incidencia: "paquete_pudo",
+      categoria: "Solicitud del Cliente",
+      keywords: ["cambiar a domicilio","cambiar a pudo","cambiar modalidad","entrega a casa en vez de pudo"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Le informamos que los envíos asignados a entrega a domicilio solo pueden derivarse a un punto PUDO o Locker si no se logra completar la entrega y existe un punto disponible a menos de 700 metros de la dirección indicada.
+
+Cuando un envío ya está asignado a un punto de recogida, no es posible modificar manualmente la modalidad de entrega, ya que estas gestiones se realizan de forma automática dentro del sistema logístico.
+
+Agradecemos su comprensión.
+
+[FIRMA]`
+    },
+    {
+      id: 128, name: "Cambio de teléfono – no posible", nivel: 1, incidencia: "pedido_reparto",
+      categoria: "Solicitud del Cliente",
+      keywords: ["cambiar teléfono","actualizar teléfono","número equivocado","teléfono incorrecto"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Lamentamos informarle que no es posible modificar el número de teléfono asociado al envío, ya que este dato se genera directamente desde la información registrada en el momento de la compra y se integra automáticamente en nuestro sistema logístico.
+
+Agradecemos su comprensión y quedamos a su disposición para cualquier otra consulta.
+
+[FIRMA]`
+    },
+    {
+      id: 129, name: "Cambio de dirección – realizado con éxito", nivel: 1, incidencia: "pedido_reparto",
+      categoria: "Solicitud del Cliente",
+      keywords: ["cambio de dirección","nueva dirección","dirección incorrecta","actualizar dirección","cambiar domicilio"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que la dirección ha sido actualizada con éxito en nuestro sistema para la entrega de su paquete.
+
+Tenga en cuenta que este ajuste puede generar un ligero retraso en la entrega. Puede seguir el trayecto y estado de su envío en nuestra web: www.ecoscooting.com.
+
+Si tiene alguna otra consulta, no dude en contactarnos.
+
+[FIRMA]`
+    },
+    {
+      id: 130, name: "Cambio de dirección – no posible", nivel: 1, incidencia: "pedido_reparto",
+      categoria: "Solicitud del Cliente",
+      keywords: ["no se puede cambiar dirección","imposible cambiar dirección"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Lamentamos informarle que en este momento no es posible realizar el cambio de dirección solicitado, ya que el envío ya se encuentra en proceso logístico avanzado.
+
+Le recomendamos que, en caso de no estar disponible en el domicilio registrado, disponga de una persona de confianza que pueda recibir el paquete en su nombre.
+
+Quedamos a su disposición para cualquier otra consulta.
+
+[FIRMA]`
+    },
+    {
+      id: 131, name: "Cambio de tiempo de entrega – no garantizable", nivel: 1, incidencia: "pedido_reparto",
+      categoria: "Solicitud del Cliente",
+      keywords: ["cambiar hora entrega","entrega por la mañana","entrega por la tarde","franja horaria","programar entrega"],
+      body: `Estimado/a [NOMBRE],
+
+Entendemos su solicitud de programar una fecha u hora específica de entrega. Sin embargo, las rutas están organizadas previamente, lo que nos impide concretar con exactitud este tipo de petición.
+
+No obstante, en caso de que la entrega no pueda completarse, se generará automáticamente un nuevo intento en un plazo no mayor de 72 horas laborables.
+
+Puede seguir el trayecto y estado de su envío en nuestra web: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 132, name: "Devolución o reembolso – envío en curso", nivel: 1, incidencia: "devuelto_origen",
+      categoria: "Solicitud del Cliente",
+      keywords: ["quiero devolver","solicito devolución","cancelar pedido","reembolso","no lo quiero"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Le informamos que, una vez que el envío ha sido expedido y se encuentra en proceso logístico, no es posible gestionar su cancelación ni el reembolso desde nuestra parte.
+
+Si la entrega no pudiera completarse en el primer intento, el sistema generará automáticamente un segundo intento en un plazo máximo de 72 horas laborables.
+
+Puede consultar el seguimiento de su envío en: www.ecoscooting.com.
+
+[FIRMA]`
+    },
+    {
+      id: 133, name: "Devolución – rechazar al repartidor", nivel: 1, incidencia: "devuelto_origen",
+      categoria: "Solicitud del Cliente",
+      keywords: ["rechazar entrega","no aceptar","devolver al mensajero","devolver en mano"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Hemos recibido su solicitud para devolver el paquete [NÚMERO]. Sin embargo, su envío se encuentra actualmente en reparto.
+
+Para que el paquete pueda retornar al vendedor, será necesario esperar a que el repartidor se presente en su domicilio. En ese momento, puede rechazar la entrega formalmente y nuestro sistema iniciará automáticamente el proceso de devolución a origen.
+
+[FIRMA]`
+    },
+    {
+      id: 134, name: "Devolución Temu o TikTok – ya entregado", nivel: 1, incidencia: "devuelto_origen",
+      categoria: "Solicitud del Cliente",
+      keywords: ["devolver temu","devolver tiktok","devolución temu","devolución tiktok shop"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Le informamos que, según nuestra política de servicio, una vez que el paquete ha sido entregado correctamente, no gestionamos devoluciones directas.
+
+En caso de que desee devolver un artículo, le recomendamos ponerse en contacto con el vendedor de origen, ya que ellos podrán coordinar la devolución a través de la empresa logística que consideren adecuada.
+
+[FIRMA]`
+    },
+    {
+      id: 135, name: "Reembolso – pérdida por incidente en reparto", nivel: 3, incidencia: "falsa_entrega",
+      categoria: "Solicitud del Cliente",
+      keywords: ["perdido en reparto","no llegó por error","perdieron mi paquete","incidente en reparto"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Según nuestro seguimiento logístico, su paquete no llegó correctamente a destino debido a un incidente durante el reparto. Entendemos lo incómodo que esto resulta y lamentamos sinceramente los inconvenientes ocasionados.
+
+Para gestionar el reembolso o la reposición del pedido, le recomendamos ponerse en contacto directamente con la plataforma donde realizó la compra, quienes podrán ofrecerle la solución más rápida.
+
+[FIRMA]`
+    },
+    {
+      id: 136, name: "Reembolso – paquete perdido sin llegar a almacén", nivel: 3, incidencia: "no_llega_almacen",
+      categoria: "Solicitud del Cliente",
+      keywords: ["no llegó al almacén","perdido antes de llegar","no entró en sus instalaciones"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Tras revisar su reclamación, lamentamos informarle que su paquete se ha registrado como perdido sin haber llegado a nuestros almacenes.
+
+En breve recibirá en su correo electrónico un justificante de extravío que podrá utilizar para gestionar el reembolso o la reposición directamente a través de la plataforma donde realizó la compra.
+
+Lamentamos sinceramente los inconvenientes causados y agradecemos su comprensión.
+
+[FIRMA]`
+    },
+    {
+      id: 137, name: "Justificante de pérdida ya emitido", nivel: 2, incidencia: "falsa_entrega",
+      categoria: "Solicitud del Cliente",
+      keywords: ["justificante","certificado de pérdida","documento para reembolso","comprobante extravío"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que ya hemos emitido el justificante correspondiente por la pérdida de su paquete.
+
+Con este documento podrá solicitar el reembolso directamente a través de la plataforma donde realizó la compra, ya que está autorizado para servir como respaldo en el proceso de reclamación.
+
+[FIRMA]`
+    },
+    {
+      id: 138, name: "Reembolso – paquete devuelto a origen", nivel: 2, incidencia: "devuelto_origen",
+      categoria: "Solicitud del Cliente",
+      keywords: ["devuelto necesito reembolso","reembolso devuelto","cómo recupero dinero devuelto"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que su paquete fue devuelto a origen el día [FECHA], por lo que no es posible programar una nueva fecha de entrega.
+
+Le recomendamos iniciar el proceso de reembolso directamente con la tienda o plataforma donde realizó la compra.
+
+[FIRMA]`
+    },
+    {
+      id: 139, name: "Reembolso – paquete dañado y devuelto al llegar al almacén", nivel: 3, incidencia: "paquete_danado",
+      categoria: "Solicitud del Cliente",
+      keywords: ["daño visible","embalaje roto","caja aplastada","llegó destruido","empaquetado malo"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por ponerse en contacto con nosotros.
+
+Lamentamos la situación que nos describe respecto a su envío [NÚMERO]. Como empresa de transporte, nos encargamos únicamente del traslado y la entrega del paquete; la preparación del contenido y el embalaje interno dependen directamente del vendedor.
+
+Por ello, le recomendamos contactar con la plataforma donde realizó la compra para que puedan gestionar la incidencia y ofrecerle una solución adecuada.
+
+[FIRMA]`
+    },
+    {
+      id: 140, name: "Reembolso – incidencia operativa, justificante en 3 días", nivel: 3, incidencia: "falsa_entrega",
+      categoria: "Solicitud del Cliente",
+      keywords: ["incidencia operativa","error logístico","problema en la entrega","necesito justificante"],
+      body: `Estimado/a [NOMBRE],
+
+Le informamos que, tras la verificación correspondiente, su envío ha presentado una incidencia operativa y se considera extraviado dentro del proceso logístico.
+
+En un plazo máximo de 3 días laborables recibirá un justificante de pérdida que le permitirá continuar con las gestiones necesarias ante el vendedor o la plataforma donde realizó la compra.
+
+Lamentamos los inconvenientes causados y agradecemos mucho su comprensión.
+
+[FIRMA]`
+    },
+    {
+      id: 141, name: "P2 – Reclamaciones frecuentes", nivel: 3, incidencia: "pedido_reparto",
+      categoria: "Escalada de insatisfacción",
+      keywords: ["varias veces contacto","ya reclamé","tercera vez","sigo sin solución","múltiples contactos"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Le informamos que su caso ya se encuentra bajo investigación y se ha generado la incidencia correspondiente para su resolución. El equipo encargado está trabajando para dar respuesta a su caso en un plazo aproximado de entre 3 y 5 días hábiles.
+
+Agradecemos su paciencia y colaboración.
+
+[FIRMA]`
+    },
+    {
+      id: 142, name: "P1 – Escalada por tendencia de denuncia", nivel: 3, incidencia: "pedido_reparto",
+      categoria: "Escalada de insatisfacción",
+      keywords: ["voy a denunciar","pondré una denuncia","ocu","consumidor","guardia civil","juzgado","abogado","denuncia formal"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Hemos recibido sus mensajes y comprendemos la importancia de contar con una solución rápida. Le informamos que se ha generado un ticket de incidencia y que nuestro equipo especializado está gestionando su envío hasta su resolución definitiva.
+
+En caso de que no sea posible por motivos operativos, gestionaremos el procedimiento alternativo para asegurar que no pierda el importe de la compra.
+
+Recibirá seguimiento constante hasta que la incidencia se cierre satisfactoriamente.
+
+Agradecemos su confianza y colaboración.
+
+[FIRMA]`
+    },
+    {
+      id: 143, name: "Escalada por protección de datos", nivel: 2, incidencia: "pedido_reparto",
+      categoria: "Escalada de insatisfacción",
+      keywords: ["datos personales","protección de datos","privacidad","rgpd","eliminar mis datos","derecho al olvido"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactar con nuestro equipo.
+
+Para garantizar que su solicitud relacionada con la protección de datos se gestione de forma profesional y confidencial, le pedimos que envíe su requerimiento a nuestra dirección dedicada a este fin:
+
+privacidad@ecoscooting.com
+
+En su mensaje, le rogamos que incluya una descripción detallada de su solicitud, su número de referencia de pedido si aplica, y cualquier documento de identificación necesario.
+
+Nuestro departamento de protección de datos atenderá su solicitud a la mayor brevedad posible.
+
+[FIRMA]`
+    },
+    {
+      id: 144, name: "Denuncia por acoso del repartidor", nivel: 3, incidencia: "cliente_ausente",
+      categoria: "Otras Consultas",
+      keywords: ["acoso","acosó","amenaza","comportamiento inapropiado","seguimiento","intimidación"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Hemos recibido su reporte y lamentamos sinceramente la situación que nos ha comunicado.
+
+Su caso será trasladado de inmediato a los responsables y supervisores directos del empleado implicado para revisar lo sucedido y tomar las acciones necesarias. Nuestro compromiso es garantizar un servicio seguro, respetuoso y profesional.
+
+Agradecemos que nos haya informado y quedamos a su disposición para recibir cualquier información adicional que considere relevante.
+
+[FIRMA]`
+    },
+    {
+      id: 145, name: "Consulta de paquete no gestionado por Ecoscooting", nivel: 1, incidencia: "sin_tracking",
+      categoria: "Otras Consultas",
+      keywords: ["no es de ecoscooting","otra empresa","correos","seur","dhl","mrw","gls","ups","fedex"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por contactarnos.
+
+Tras revisar su consulta, le informamos que el paquete al que hace referencia no forma parte de los envíos gestionados por Ecoscooting. Por este motivo, no podemos proporcionar información sobre su estado ni gestionar su entrega.
+
+Le recomendamos ponerse en contacto directamente con la empresa o plataforma donde realizó la compra, ya que ellos podrán proporcionarle toda la información necesaria sobre su envío.
+
+[FIRMA]`
+    },
+    {
+      id: 146, name: "Solicitud de empleo", nivel: 1, incidencia: "sin_tracking",
+      categoria: "Otras Consultas",
+      keywords: ["quiero trabajar","solicitud empleo","unirme al equipo","ofertas de trabajo","oportunidad laboral","ser repartidor","conviértete en dsp"],
+      body: `Estimado/a [NOMBRE],
+
+Gracias por su interés en trabajar con nosotros.
+
+Para formar parte de nuestro equipo, le invitamos a visitar nuestra página web: www.ecoscooting.com. En la parte superior encontrará la opción "Conviértete en DSP". Haga clic ahí y siga las indicaciones para completar y enviar el formulario correspondiente.
+
+Una vez enviado, el área encargada se pondrá en contacto con usted.
+
+[FIRMA]`
+    }
+  ],
+  casos: []
+};
+
+// ══════════════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════════════
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('ecoscooting_data');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData() {
+  localStorage.setItem('ecoscooting_data', JSON.stringify(APP));
+}
+
+let APP = loadData();
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+
+const ADMIN_KEY = 'ecoscooting_admin_auth';
+
+function showPage(name, btn) {
+  if (name === 'admin') {
+    if (sessionStorage.getItem(ADMIN_KEY) !== 'ok') {
+      const pwd = prompt('Acceso restringido. Introduce la clave de administrador:');
+      if (pwd === null) return; // canceló
+      if (pwd !== 'Tl2026*#') {
+        showToast('Clave incorrecta', 'error');
+        return;
+      }
+      sessionStorage.setItem(ADMIN_KEY, 'ok');
+    }
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'admin') renderAdmin();
+}
+
+function showAdmin(section, el) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('admin-' + section).classList.add('active');
+  el.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+// ANALYSIS ENGINE
+// ══════════════════════════════════════════════════════
+
+function extractTrackingNumber(text) {
+  // LP format
+  const lp = text.match(/(?<![A-Z0-9])LP\d{15,20}(?![0-9])/i);
+  if (lp) return { number: lp[0].toUpperCase(), type: 'LP' };
+  // AP format
+  const ap = text.match(/(?<![A-Z0-9])AP\d{12,18}(?![0-9])/i);
+  if (ap) return { number: ap[0].toUpperCase(), type: 'AP' };
+  // 18-21 digit numeric — any sequence, including leading zeros
+  const numeric = text.match(/(?<!\d)\d{18,21}(?!\d)/);
+  if (numeric) return { number: numeric[0], type: 'Numérico' };
+  return null;
+}
+
+function detectEmotion(text) {
+  const t = text.toLowerCase();
+  // Level 3 signals
+  const l3 = ['estafa','engaño','mentira','inaceptable','vergüenza','escándalo','denuncia','guardia civil','ocu','consumidor','harto','harta','indignado','indignada','exijo','exig','no es posible','increíble','es un robo','incompetentes','inútiles','nunca más','última vez','abogado','reclamar','queja formal','!!!!','rabia','furioso','furiosa','enfadado','enfadada','cabreado','cabreada'];
+  const l2 = ['llevo','días esperando','semanas','no entiendo','preocupado','preocupada','urgente','necesito ya','cuándo exactamente','nadie me responde','sin respuesta','segunda vez que','tercera vez','ya contacté','no me han','sigo sin','todavía no','más de','demasiado tiempo','les repito','les digo','ya les dije','ya os dije','lo repito','he repetido','como ya indiqué','como ya dije','todo el día','todo el dia','he estado en casa','estuve todo','llevo esperando','sigo esperando','otra vez','de nuevo contacto','vuelvo a escribir','vuelvo a contactar','supongo que','imagino que','me parece que el repartidor'];
+
+  let l3count = l3.filter(w => t.includes(w)).length;
+  let l2count = l2.filter(w => t.includes(w)).length;
+  const signals = [];
+
+  l3.forEach(w => { if(t.includes(w)) signals.push({text: w, level: 3}); });
+  l2.forEach(w => { if(t.includes(w)) signals.push({text: w, level: 2}); });
+
+  if (l3count >= 1) return { level: 3, signals, label: 'Nivel 3 · Enfadado', class: 'nivel-3' };
+  if (l2count >= 2) return { level: 2, signals, label: 'Nivel 2 · Preocupado', class: 'nivel-2' };
+  if (l2count >= 1) return { level: 2, signals, label: 'Nivel 2 · Preocupado', class: 'nivel-2' };
+  return { level: 1, signals, label: 'Nivel 1 · Neutro', class: 'nivel-1' };
+}
+
+function detectIncidencia(text) {
+  const t = text.toLowerCase();
+  const kw = APP.keywords;
+
+  // ── PRIORIDAD ALTA: palabras determinantes que ganan sin importar el score ──
+  // Si el email contiene estas frases, la incidencia está clara de inmediato
+  const PRIORITY = [
+    { patterns: ['no estaba dentro','no venía','faltaba','producto faltante','no incluía','sin el producto','falta un producto','me falta el','no me llegó el producto','un producto no estaba','artículo no estaba','faltan artículos','contenido incorrecto','no es lo que pedí','artículo equivocado','producto en concreto no','no estaba el producto'], type: 'articulos_faltantes', templateId: 112 },
+    { patterns: ['dice entregado','aparece como entregado','consta como entregado','figura como entregado','marcado como entregado','dice que fue entregado'], type: 'falsa_entrega', templateId: 3 },
+    { patterns: ['voy a denunciar','pondré una denuncia','presentaré denuncia','iré a la guardia civil','iré a consumidor','iré a la ocu','voy a ocu','voy a consumidor'], type: 'escalada', templateId: 142 },
+    { patterns: ['fue devuelto a origen','devuelto al remitente','devuelto al vendedor','retornado a origen','enviado de vuelta al'], type: 'devuelto_origen', templateId: 4 },
+    { patterns: ['no llegó a vuestros almacenes','no llegó a sus almacenes','no llegó al almacén','nunca llegó a vuestras instalaciones'], type: 'no_llega_almacen', templateId: null },
+    { patterns: ['estaba en casa','he estado en casa todo','he estado todo el día en casa','todo el día en mi casa','he estado todo el día','nunca salí','no salí de casa','sí estaba en casa'], type: 'cliente_ausente', templateId: 117 },
+    { patterns: ['quiero trabajar','solicitud de empleo','me gustaría trabajar con vosotros','conviértete en dsp'], type: 'sin_tracking', templateId: 146 },
+    { patterns: ['paquete roto','llegó roto','embalaje roto','caja aplastada','llegó destrozado','llegó en mal estado','daños visibles'], type: 'paquete_danado', templateId: 111 },
+    { patterns: ['pin no funciona','pin incorrecto','pin erróneo','el pin no es correcto','código pin incorrecto'], type: 'paquete_pudo', templateId: 106 },
+    { patterns: ['mis datos personales','protección de datos','derecho al olvido','eliminar mis datos','rgpd'], type: 'escalada', templateId: 143 },
+  ];
+
+  for (const rule of PRIORITY) {
+    for (const pattern of rule.patterns) {
+      if (t.includes(pattern)) {
+        return {
+          type: rule.type,
+          score: 99, // prioridad máxima
+          matches: [pattern],
+          templateId: rule.templateId,
+          priority: true
+        };
+      }
+    }
+  }
+
+  // ── DETECCIÓN NORMAL por score de keywords ──
+  let best = { type: 'sin_tracking', score: 0, matches: [] };
+
+  for (const [type, words] of Object.entries(kw)) {
+    if (type === 'sin_tracking') continue;
+    const matches = words.filter(w => t.includes(w.toLowerCase()));
+    if (matches.length > best.score) {
+      best = { type, score: matches.length, matches };
+    }
+  }
+
+  // También revisar keywords específicas de las plantillas
+  for (const tpl of APP.templates) {
+    const tplMatches = (tpl.keywords || []).filter(w => t.includes(w.toLowerCase()));
+    if (tplMatches.length > best.score) {
+      best = { type: tpl.incidencia, score: tplMatches.length, matches: tplMatches, templateId: tpl.id };
+    }
+  }
+
+  // Revisar casos especiales
+  for (const caso of (APP.casos || [])) {
+    const casoKw = (caso.keywords || '').split(',').map(k => k.trim()).filter(Boolean);
+    const casoMatches = casoKw.filter(w => t.includes(w.toLowerCase()));
+    if (casoMatches.length > best.score) {
+      best = { type: 'caso_especial', score: casoMatches.length, matches: casoMatches, casoId: caso.id };
+    }
+  }
+
+  return best;
+}
+
+function findBestTemplate(incidencia, nivel) {
+  // Check if special case
+  if (incidencia.type === 'caso_especial' && incidencia.casoId) {
+    const caso = APP.casos.find(c => c.id === incidencia.casoId);
+    if (caso) return { template: null, caso };
+  }
+
+  // First: exact match by incidencia and similar nivel
+  let candidates = APP.templates.filter(t => t.incidencia === incidencia.type);
+  if (candidates.length === 0) {
+    // Fallback: any template that mentions the keywords
+    candidates = APP.templates;
+  }
+
+  // Sort by nivel proximity
+  candidates.sort((a, b) => Math.abs(a.nivel - nivel.level) - Math.abs(b.nivel - nivel.level));
+
+  // If specific template was found via keywords
+  if (incidencia.templateId) {
+    const specific = APP.templates.find(t => t.id === incidencia.templateId);
+    if (specific) return { template: specific, caso: null };
+  }
+
+  return { template: candidates[0] || null, caso: null };
+}
+
+function buildDraft(template, caso, tracking, emotion, encuesta) {
+  const firma = APP.config.firma;
+  let body = '';
+
+  if (caso) {
+    body = caso.plantilla || caso.instruccion || '';
+  } else if (template) {
+    body = template.body;
+  } else {
+    body = `Estimado/a [NOMBRE],\n\nHemos recibido su consulta y la estamos revisando.\n\n[FIRMA]`;
+  }
+
+  // Inject encuesta text before firma if applicable
+  if (encuesta && encuesta.encuestaText) {
+    body = body.replace(/\[FIRMA\]/g, encuesta.encuestaText + '\n\n' + firma);
+  } else {
+    body = body.replace(/\[FIRMA\]/g, firma);
+  }
+
+  // Replace tracking if found
+  if (tracking) {
+    body = body.replace(/\[NÚMERO\]/g, tracking.number);
+  }
+
+  return body;
+}
+
+const ENCUESTA_TEXTOS = {
+  resuelta: {
+    label: 'Versión A — Caso resuelto',
+    why: 'Usar cuando la consulta quedó completamente resuelta en esta respuesta. El cliente recibe la solución y se le invita a valorar desde una posición positiva.',
+    text: 'Si su consulta ha quedado resuelta, le agradecemos que dedique un momento a valorar la atención recibida a través de la encuesta que recibirá próximamente en su correo. Su opinión nos ayuda a seguir mejorando.'
+  },
+  pendiente: {
+    label: 'Versión B — Caso gestionado pero pendiente',
+    why: 'Usar cuando el caso no está cerrado pero sí bien gestionado: se abrió un ticket, se escaló, se dio un plazo concreto. El cliente fue atendido aunque el problema siga en curso.',
+    text: 'Hemos registrado su caso y le mantendremos informado. Cuando reciba la encuesta de satisfacción, su valoración será muy valiosa para nosotros, independientemente del resultado final de su gestión.'
+  }
+};
+
+function getEncuestaRecommendation(nivel, incidencia) {
+  if (nivel.level === 3) {
+    return {
+      rec: 'NO', class: 'encuesta-no',
+      reason: 'Cliente enfadado — alta probabilidad de calificación negativa. Prioriza resolver antes de cualquier invitación a calificar.',
+      showTextos: false, encuestaText: null
+    };
+  }
+  // Incidencias con resultado negativo claro para el cliente → NO encuesta
+  // articulos_faltantes NO está aquí: Ecoscooting informa y deriva al vendedor → resolución neutral → SÍ encuesta
+  const noEncuesta = ['falsa_entrega','devuelto_origen','paquete_danado','direccion_rango'];
+  if (noEncuesta.includes(incidencia.type)) {
+    return {
+      rec: 'NO', class: 'encuesta-no',
+      reason: 'Incidencia con resultado negativo para el cliente — no solicitar encuesta independientemente del nivel emocional.',
+      showTextos: false, encuestaText: null
+    };
+  }
+  if (nivel.level === 2) {
+    return {
+      rec: 'CONDICIONAL', class: 'encuesta-cond',
+      reason: 'Solo si la respuesta resuelve completamente la situación o da un plazo claro y cumplible. Usa la Versión B si el caso queda pendiente.',
+      showTextos: true, encuestaText: ENCUESTA_TEXTOS.pendiente.text
+    };
+  }
+  return {
+    rec: 'SÍ', class: 'encuesta-si',
+    reason: 'Cliente en estado neutro — alta probabilidad de participación positiva si la respuesta es clara y útil.',
+    showTextos: true, encuestaText: ENCUESTA_TEXTOS.resuelta.text
+  };
+}
+
+function incidenciaLabel(type) {
+  const labels = {
+    pedido_reparto: 'Pedido en reparto',
+    falsa_entrega: 'Falsa entrega',
+    devuelto_origen: 'Devuelto a origen',
+    paquete_pudo: 'Punto PUDO / Locker',
+    no_llega_almacen: 'Paquete no llega al almacén',
+    averia_vehiculo: 'Avería del vehículo',
+    lack_of_time: 'Lack of Time',
+    cliente_ausente: 'Cliente no en casa',
+    paquete_danado: 'Paquete dañado',
+    articulos_faltantes: 'Artículos faltantes / Contenido incorrecto',
+    fuerza_mayor: 'Fuerza mayor',
+    direccion_rango: 'Dirección fuera de rango',
+    escalada: 'Escalada de insatisfacción',
+    otras: 'Otras consultas',
+    sin_tracking: 'Sin número de seguimiento',
+    caso_especial: '⭐ Caso especial'
+  };
+  return labels[type] || type;
+}
+
+// ══════════════════════════════════════════════════════
+// ANALYZE
+// ══════════════════════════════════════════════════════
+
+let lastAnalysis = null;
+
+function analyzeEmail() {
+  const text = document.getElementById('emailInput').value.trim();
+  if (!text) { showToast('Pega el contenido del email primero', 'error'); return; }
+
+  const tracking = extractTrackingNumber(text);
+  const emotion = detectEmotion(text);
+  const incidencia = detectIncidencia(text);
+  const { template, caso } = findBestTemplate(incidencia, emotion);
+  const encuesta = getEncuestaRecommendation(emotion, incidencia);
+  const draft = buildDraft(template, caso, tracking, emotion, encuesta);
+
+  lastAnalysis = { tracking, emotion, incidencia, template, caso, encuesta, draft };
+
+  renderDetection(tracking, emotion, incidencia, template, caso);
+  renderDraft(draft);
+  renderEncuesta(encuesta);
+}
+
+function renderDetection(tracking, emotion, incidencia, template, caso) {
+  const body = document.getElementById('detectionBody');
+  const badge = document.getElementById('confidenceBadge');
+
+  const confidence = incidencia.score >= 2 ? 'Alta confianza' : incidencia.score === 1 ? 'Confianza media' : 'Sin señales claras';
+  badge.textContent = confidence;
+
+  let trackingHTML = '';
+  if (tracking) {
+    trackingHTML = `<div class="tracking-found">
+      <span>📦 ${tracking.number}</span>
+      <span class="reason-tag">${tracking.type}</span>
+    </div>`;
+  } else {
+    trackingHTML = `<div class="tracking-not-found">⚠️ No se encontró número de seguimiento — usar plantilla de solicitud</div>`;
+  }
+
+  const tplName = caso ? `⭐ ${caso.descripcion}` : (template ? template.name : 'Sin plantilla específica');
+
+  let signalsHTML = '';
+  if (emotion.signals.length > 0) {
+    signalsHTML = `<div class="signals-list">${emotion.signals.slice(0,8).map(s =>
+      `<span class="signal-tag" style="color:${s.level===3?'var(--red)':'var(--orange)'}">${s.text}</span>`
+    ).join('')}</div>`;
+  }
+
+  body.innerHTML = `
+    <div class="result-section">
+      ${trackingHTML}
+    </div>
+    <div class="result-section">
+      <div class="info-row">
+        <span class="info-row-label">Nivel emocional</span>
+        <span class="nivel-badge ${emotion.class}">${emotion.label}</span>
+      </div>
+      ${signalsHTML ? `<div style="margin-top:6px">${signalsHTML}</div>` : ''}
+    </div>
+    <div class="result-section">
+      <div class="info-row">
+        <span class="info-row-label">Tipo de incidencia</span>
+        <span class="info-row-value">${incidenciaLabel(incidencia.type)}</span>
+      </div>
+      ${incidencia.matches.length > 0 ? `<div class="signals-list" style="margin-top:4px">${incidencia.matches.slice(0,6).map(m => `<span class="signal-tag">${m}</span>`).join('')}</div>` : ''}
+    </div>
+    <div class="result-section">
+      <div class="info-row">
+        <span class="info-row-label">Plantilla sugerida</span>
+        <span class="info-row-value" style="font-size:12px">${tplName}</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('draftActions').style.display = 'flex';
+}
+
+function renderDraft(draft) {
+  const box = document.getElementById('draftBox');
+  box.textContent = draft;
+}
+
+function renderEncuesta(encuesta) {
+  const textosBothHTML = encuesta.showTextos ? `
+    <div class="divider"></div>
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.7px;color:var(--text3);font-weight:600;margin-bottom:12px;">Textos disponibles</div>
+
+    <!-- VERSION A -->
+    <div style="background:var(--surface2);border:1px solid var(--green-border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.5px">${ENCUESTA_TEXTOS.resuelta.label}</span>
+        <button class="btn btn-ghost btn-sm" onclick="copyEncuestaText('resuelta')" style="font-size:11px;padding:3px 9px;">Copiar</button>
+      </div>
+      <p style="font-size:11px;color:var(--text3);font-style:italic;margin-bottom:8px;line-height:1.5">${ENCUESTA_TEXTOS.resuelta.why}</p>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--text);">${ENCUESTA_TEXTOS.resuelta.text}</div>
+    </div>
+
+    <!-- VERSION B -->
+    <div style="background:var(--surface2);border:1px solid var(--orange-border);border-radius:var(--radius-sm);padding:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:600;color:var(--orange);text-transform:uppercase;letter-spacing:0.5px">${ENCUESTA_TEXTOS.pendiente.label}</span>
+        <button class="btn btn-ghost btn-sm" onclick="copyEncuestaText('pendiente')" style="font-size:11px;padding:3px 9px;">Copiar</button>
+      </div>
+      <p style="font-size:11px;color:var(--text3);font-style:italic;margin-bottom:8px;line-height:1.5">${ENCUESTA_TEXTOS.pendiente.why}</p>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--text);">${ENCUESTA_TEXTOS.pendiente.text}</div>
+    </div>
+  ` : `
+    <div class="divider"></div>
+    <div style="background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius-sm);padding:12px;margin-top:4px;">
+      <p style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:4px;">No incluir ningún texto de encuesta</p>
+      <p style="font-size:11px;color:var(--text2);line-height:1.5">El borrador generado no incluye solicitud de encuesta. Si el cliente resuelve su incidencia en una interacción posterior, se puede valorar entonces.</p>
+    </div>
+  `;
+
+  document.getElementById('encuestaBody').innerHTML = `
+    <div class="info-row">
+      <span class="info-row-label">Recomendación</span>
+      <span class="${encuesta.class}" style="font-size:15px;font-weight:700">${encuesta.rec}</span>
+    </div>
+    <p style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.6">${encuesta.reason}</p>
+    ${textosBothHTML}
+  `;
+}
+
+function copyEncuestaText(version) {
+  const text = ENCUESTA_TEXTOS[version].text;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✓ Texto de encuesta copiado', 'success');
+  }).catch(() => {
+    showToast('No se pudo copiar', 'error');
+  });
+}
+
+function regenerateDraft() {
+  if (!lastAnalysis) return;
+  const { template, caso, tracking, emotion, encuesta } = lastAnalysis;
+  const draft = buildDraft(template, caso, tracking, emotion, encuesta);
+  lastAnalysis.draft = draft;
+  renderDraft(draft);
+}
+
+function copyDraft() {
+  if (!lastAnalysis) return;
+  navigator.clipboard.writeText(lastAnalysis.draft).then(() => {
+    showToast('✓ Borrador copiado al portapapeles', 'success');
+  }).catch(() => {
+    // Fallback
+    const el = document.getElementById('draftBox');
+    const range = document.createRange();
+    range.selectNode(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    showToast('✓ Borrador copiado', 'success');
+  });
+}
+
+function clearInput() {
+  document.getElementById('emailInput').value = '';
+  document.getElementById('charCount').textContent = '0 caracteres';
+  document.getElementById('draftBox').innerHTML = '<span class="placeholder-text">El borrador aparecerá aquí después de analizar el email.</span>';
+  document.getElementById('detectionBody').innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>Pega un email y pulsa Analizar</p></div>';
+  document.getElementById('encuestaBody').innerHTML = '<div class="empty-state" style="padding:20px 0"><p>Esperando análisis...</p></div>';
+  document.getElementById('draftActions').style.display = 'none';
+  document.getElementById('confidenceBadge').textContent = '';
+  lastAnalysis = null;
+}
+
+function updateCharCount() {
+  const len = document.getElementById('emailInput').value.length;
+  document.getElementById('charCount').textContent = len + ' caracteres';
+}
+
+// ══════════════════════════════════════════════════════
+// ADMIN: TEMPLATES
+// ══════════════════════════════════════════════════════
+
+function renderAdmin() {
+  renderTemplatesList();
+  renderKeywordGroups();
+  renderCasosList();
+  updateSidebarCounts();
+  loadConfig();
+}
+
+function updateSidebarCounts() {
+  document.getElementById('cntPlantillas').textContent = APP.templates.length;
+  document.getElementById('cntKeywords').textContent = Object.values(APP.keywords).reduce((a,b) => a+b.length, 0);
+  document.getElementById('cntCasos').textContent = (APP.casos || []).length;
+  document.getElementById('versionBadge').textContent = APP.version || 'v1.0';
+}
+
+function renderTemplatesList() {
+  const container = document.getElementById('templatesList');
+  if (!APP.templates.length) {
+    container.innerHTML = '<p style="color:var(--text3);font-size:13px">No hay plantillas. Añade una arriba.</p>';
+    return;
+  }
+  container.innerHTML = APP.templates.map((t, i) => `
+    <div class="template-card">
+      <div class="template-card-header" onclick="toggleCard('tpl-${t.id}')">
+        <div>
+          <div class="template-card-title">${t.name}</div>
+          <div class="template-card-meta">
+            <span class="nivel-badge ${t.nivel==1?'nivel-1':t.nivel==2?'nivel-2':'nivel-3'}" style="font-size:10px;padding:2px 8px">N${t.nivel}</span>
+            &nbsp;${incidenciaLabel(t.incidencia)}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();deleteTemplate(${t.id})">Eliminar</button>
+          <span style="color:var(--text3)">›</span>
+        </div>
+      </div>
+      <div class="template-card-body" id="tpl-${t.id}">
+        <div style="margin-bottom:8px">
+          <label>Nivel emocional</label>
+          <select onchange="updateTemplateField(${t.id},'nivel',parseInt(this.value))">
+            <option value="1" ${t.nivel==1?'selected':''}>Nivel 1 – Neutro</option>
+            <option value="2" ${t.nivel==2?'selected':''}>Nivel 2 – Preocupado</option>
+            <option value="3" ${t.nivel==3?'selected':''}>Nivel 3 – Enfadado</option>
+          </select>
+        </div>
+        <div style="margin-bottom:8px">
+          <label>Palabras clave de activación (separadas por comas)</label>
+          <input type="text" value="${(t.keywords||[]).join(', ')}" onchange="updateTemplateField(${t.id},'keywords',this.value.split(',').map(k=>k.trim()).filter(Boolean))">
+        </div>
+        <div>
+          <label>Texto de la plantilla</label>
+          <textarea onchange="updateTemplateField(${t.id},'body',this.value)">${t.body}</textarea>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end">
+          <button class="btn btn-primary btn-sm" onclick="showToast('Guardado ✓','success')">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleCard(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function addTemplate() {
+  const name = document.getElementById('newTplName').value.trim();
+  const body = document.getElementById('newTplBody').value.trim();
+  if (!name || !body) { showToast('Nombre y texto son obligatorios', 'error'); return; }
+
+  const newTpl = {
+    id: Date.now(),
+    name,
+    nivel: parseInt(document.getElementById('newTplNivel').value),
+    incidencia: document.getElementById('newTplIncidencia').value.trim() || 'general',
+    keywords: document.getElementById('newTplKeywords').value.split(',').map(k=>k.trim()).filter(Boolean),
+    body
+  };
+
+  APP.templates.push(newTpl);
+  saveData();
+  renderTemplatesList();
+  updateSidebarCounts();
+
+  document.getElementById('newTplName').value = '';
+  document.getElementById('newTplBody').value = '';
+  document.getElementById('newTplIncidencia').value = '';
+  document.getElementById('newTplKeywords').value = '';
+
+  showToast('✓ Plantilla añadida', 'success');
+}
+
+function updateTemplateField(id, field, value) {
+  const tpl = APP.templates.find(t => t.id === id);
+  if (tpl) { tpl[field] = value; saveData(); }
+}
+
+function deleteTemplate(id) {
+  if (!confirm('¿Eliminar esta plantilla?')) return;
+  APP.templates = APP.templates.filter(t => t.id !== id);
+  saveData();
+  renderTemplatesList();
+  updateSidebarCounts();
+  showToast('Plantilla eliminada', 'success');
+}
+
+// ══════════════════════════════════════════════════════
+// ADMIN: KEYWORDS
+// ══════════════════════════════════════════════════════
+
+function renderKeywordGroups() {
+  const container = document.getElementById('keywordGroups');
+  const groups = Object.entries(APP.keywords);
+  container.innerHTML = groups.map(([type, words]) => `
+    <div class="panel" style="margin-bottom:12px;overflow:visible">
+      <div class="panel-header">
+        <span class="panel-title">${incidenciaLabel(type)}</span>
+        <span class="reason-tag">${type}</span>
+      </div>
+      <div class="panel-body">
+        <div class="tag-keywords">
+          ${words.map(w => `<span class="kw-tag" onclick="removeKeyword('${type}','${w}')" title="Clic para eliminar">${w} ×</span>`).join('')}
+          ${words.length === 0 ? '<span style="color:var(--text3);font-size:12px">Sin palabras clave</span>' : ''}
+        </div>
+        <div class="add-kw-row">
+          <input type="text" placeholder="Nueva palabra clave..." id="newkw-${type}" onkeydown="if(event.key==='Enter')addKeyword('${type}')">
+          <button class="btn btn-ghost btn-sm" onclick="addKeyword('${type}')">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addKeyword(type) {
+  const input = document.getElementById('newkw-' + type);
+  const word = input.value.trim().toLowerCase();
+  if (!word) return;
+  if (!APP.keywords[type]) APP.keywords[type] = [];
+  if (!APP.keywords[type].includes(word)) {
+    APP.keywords[type].push(word);
+    saveData();
+    renderKeywordGroups();
+    updateSidebarCounts();
+    showToast('✓ Palabra clave añadida', 'success');
+  } else {
+    showToast('Ya existe esa palabra clave', 'error');
+  }
+}
+
+function removeKeyword(type, word) {
+  APP.keywords[type] = APP.keywords[type].filter(w => w !== word);
+  saveData();
+  renderKeywordGroups();
+  updateSidebarCounts();
+}
+
+// ══════════════════════════════════════════════════════
+// ADMIN: CASOS ESPECIALES
+// ══════════════════════════════════════════════════════
+
+function renderCasosList() {
+  const container = document.getElementById('casosList');
+  const casos = APP.casos || [];
+  if (!casos.length) {
+    container.innerHTML = '<p style="color:var(--text3);font-size:13px">No hay casos especiales. Añade uno arriba.</p>';
+    return;
+  }
+  container.innerHTML = casos.map(c => `
+    <div class="template-card">
+      <div class="template-card-header" onclick="toggleCard('caso-${c.id}')">
+        <div>
+          <div class="template-card-title">⭐ ${c.descripcion}</div>
+          <div class="template-card-meta" style="font-size:11px;color:var(--text3);margin-top:2px">
+            Señales: ${c.keywords || 'sin definir'}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();deleteCaso(${c.id})">Eliminar</button>
+          <span style="color:var(--text3)">›</span>
+        </div>
+      </div>
+      <div class="template-card-body" id="caso-${c.id}">
+        <div><label>Instrucción para el agente</label>
+          <textarea onchange="updateCasoField(${c.id},'instruccion',this.value)">${c.instruccion||''}</textarea>
+        </div>
+        <div><label>Plantilla de respuesta</label>
+          <textarea onchange="updateCasoField(${c.id},'plantilla',this.value)">${c.plantilla||''}</textarea>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end">
+          <button class="btn btn-primary btn-sm" onclick="showToast('Guardado ✓','success')">Guardar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCaso() {
+  const desc = document.getElementById('newCasoDesc').value.trim();
+  if (!desc) { showToast('La descripción es obligatoria', 'error'); return; }
+
+  if (!APP.casos) APP.casos = [];
+  APP.casos.push({
+    id: Date.now(),
+    descripcion: desc,
+    keywords: document.getElementById('newCasoKw').value.trim(),
+    instruccion: document.getElementById('newCasoInstruccion').value.trim(),
+    plantilla: document.getElementById('newCasoPlantilla').value.trim()
+  });
+  saveData();
+  renderCasosList();
+  updateSidebarCounts();
+
+  document.getElementById('newCasoDesc').value = '';
+  document.getElementById('newCasoKw').value = '';
+  document.getElementById('newCasoInstruccion').value = '';
+  document.getElementById('newCasoPlantilla').value = '';
+
+  showToast('✓ Caso especial añadido', 'success');
+}
+
+function updateCasoField(id, field, value) {
+  const caso = APP.casos.find(c => c.id === id);
+  if (caso) { caso[field] = value; saveData(); }
+}
+
+function deleteCaso(id) {
+  if (!confirm('¿Eliminar este caso?')) return;
+  APP.casos = APP.casos.filter(c => c.id !== id);
+  saveData();
+  renderCasosList();
+  updateSidebarCounts();
+  showToast('Caso eliminado', 'success');
+}
+
+// ══════════════════════════════════════════════════════
+// ADMIN: CONFIG
+// ══════════════════════════════════════════════════════
+
+function loadConfig() {
+  document.getElementById('cfgEquipo').value = APP.config.equipo || '';
+  document.getElementById('cfgFirma').value = APP.config.firma || '';
+  document.getElementById('cfgVersion').value = APP.version || 'v1.0';
+}
+
+function saveConfig() {
+  APP.config.equipo = document.getElementById('cfgEquipo').value;
+  APP.config.firma = document.getElementById('cfgFirma').value;
+  APP.version = document.getElementById('cfgVersion').value;
+  saveData();
+  document.getElementById('versionBadge').textContent = APP.version;
+  showToast('✓ Configuración guardada', 'success');
+}
+
+// ══════════════════════════════════════════════════════
+// IMPORT / EXPORT
+// ══════════════════════════════════════════════════════
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(APP, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ecoscooting_config_${APP.version || 'v1'}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ Configuración exportada', 'success');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      APP = imported;
+      saveData();
+      renderAdmin();
+      showToast('✓ Configuración importada correctamente', 'success');
+    } catch(err) {
+      showToast('Error al importar el archivo', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2800);
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+
+document.getElementById('versionBadge').textContent = APP.version || 'v1.0';
+</script>
+</body>
+</html>
